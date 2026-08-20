@@ -218,6 +218,7 @@ export function App() {
   }, []);
 
   const [isPresentation, setIsPresentation] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Keyboard shortcut to exit presentation mode
   useEffect(() => {
@@ -318,6 +319,8 @@ export function App() {
             <SpotlightSearch
               analysis={analysis}
               onNavigateTab={(targetTab) => handleSelectTab(targetTab as TabId)}
+              isOpen={searchOpen}
+              onOpenChange={setSearchOpen}
             />
 
             {/* Executive Fullscreen Presentation Mode Button */}
@@ -709,7 +712,7 @@ export function App() {
             )}
 
             {tab === "formulas" && activeTable && (
-              <FormulaStudio table={activeTable} />
+              <FormulaStudio table={activeTable} analysis={analysis} />
             )}
 
             {tab === "text" && analysis.text && <TextReport text={analysis.text} />}
@@ -818,8 +821,10 @@ export function App() {
         {/* Expandable & Contractable Frosted Studio Quick-Dock */}
         {analysis && !isPresentation && (
           <QuickDock
+            analysis={analysis}
             currentTab={tab}
             onSelectTab={handleSelectTab}
+            onOpenSearch={() => setSearchOpen(true)}
             isPresentation={isPresentation}
             tables={analysis.tables}
             activeTableId={activeTable?.id}

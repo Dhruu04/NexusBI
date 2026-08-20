@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Presentation,
   ChevronLeft,
@@ -28,7 +28,13 @@ import {
   Maximize2,
   Minimize2,
   AlertTriangle,
+  Download,
+  Play,
+  Pause,
+  FileText,
+  X,
 } from "lucide-react";
+import pptxgen from "pptxgenjs";
 import {
   ResponsiveContainer,
   BarChart,
@@ -868,61 +874,448 @@ export function SlideDeckStudio({
   // Ensure current slide is within bounds
   const validSlideIdx = Math.min(currentSlide, dynamicSlides.length - 1);
 
+  // High-Value Feature States: Auto-Play, Speaker Notes, Grid Overview, Fullscreen
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [autoPlayInterval, setAutoPlayInterval] = useState(6);
+  const [showSpeakerNotes, setShowSpeakerNotes] = useState(false);
+  const [isGridView, setIsGridView] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const slideContainerRef = useRef<HTMLDivElement | null>(null);
+
   const nextSlide = () => setCurrentSlide((prev) => Math.min(prev + 1, dynamicSlides.length - 1));
   const prevSlide = () => setCurrentSlide((prev) => Math.max(prev - 1, 0));
 
+  // Auto-Play Slideshow Timer
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => {
+        if (prev + 1 >= dynamicSlides.length) {
+          setIsAutoPlaying(false);
+          toast.info("Completed automatic presentation cycle");
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, autoPlayInterval * 1000);
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, autoPlayInterval, dynamicSlides.length]);
+
+  // Keyboard Shortcuts for Slides: Left/Right, Space, F (Fullscreen), N (Notes), G (Grid)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) return;
+
       if (e.key === "ArrowRight" || e.key === "Space") {
+        e.preventDefault();
         nextSlide();
       } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
         prevSlide();
+      } else if (e.key.toLowerCase() === "f") {
+        setIsFullscreen((prev) => !prev);
+      } else if (e.key.toLowerCase() === "n") {
+        setShowSpeakerNotes((prev) => !prev);
+      } else if (e.key.toLowerCase() === "g") {
+        setIsGridView((prev) => !prev);
+      } else if (e.key === "Escape") {
+        if (isGridView) setIsGridView(false);
+        if (isFullscreen) setIsFullscreen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [dynamicSlides.length]);
+  }, [dynamicSlides.length, isGridView, isFullscreen]);
+
+  // Lock background body scroll when grid view or fullscreen is open
+  useEffect(() => {
+    if (isGridView || isFullscreen) {
+      const origBodyOverflow = document.body.style.overflow;
+      const origHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = origBodyOverflow;
+        document.documentElement.style.overflow = origHtmlOverflow;
+      };
+    }
+  }, [isGridView, isFullscreen]);
+
+  // Speaker Talking Points for Current Slide
+  const activeSlideNotes = useMemo(() => {
+    const slide = dynamicSlides[validSlideIdx];
+    if (!slide || !activeTable) return "Executive briefing ready.";
+
+    if (slide.id === "cover") {
+      return `Welcome leadership. Presenting the executive diagnostic on ${activeTable.name}, synthesized from ${totalRecords.toLocaleString()} verified operational transactions. Schema integrity is verified at ${qual.score}%.`;
+    }
+    if (slide.id === "synthesis") {
+      return `Reviewing macro performance. Top-line volume is driven by ${primaryNumeric?.name || "core revenue"}. Emphasize high data fill rates (${Math.round(activeTable.completeness * 100)}%) and highlight the Pareto distribution across top accounts.`;
+    }
+    if (slide.id === "categories") {
+      const topCat = biz?.categories[0];
+      return `Category breakdown demonstrates market concentration. ${topCat ? `${topCat.label} leads with ${Math.round(topCat.share * 100)}% revenue share.` : ""} Recommended focus: Protect top-tier margin while expanding secondary category adoption.`;
+    }
+    if (slide.id === "reps") {
+      const topRep = biz?.repLeaderboard?.[0];
+      return `Attribution leaderboard: ${topRep ? `${topRep.name} commands top production ($${topRep.revenue.toLocaleString()}).` : ""} Coach team on cross-selling techniques from high-performing cohorts.`;
+    }
+    if (slide.id === "geo") {
+      return `Geographic footprint: Analyze regional clustering. Target underperforming territories with localized pricing adjustments.`;
+    }
+    if (slide.id === "action_plan") {
+      return `90-day execution playbook: 1) Protect core high-margin accounts, 2) Execute pricing optimizations, 3) Maintain clean data governance pipelines.`;
+    }
+    return `Reviewing diagnostic slide ${validSlideIdx + 1}: ${slide.title}. All figures verified from active dataset profile.`;
+  }, [validSlideIdx, dynamicSlides, activeTable, totalRecords, qual, primaryNumeric, biz]);
 
   const handlePrintDeck = () => {
     window.print();
     toast.success("Printing 16:9 Presentation Slides (All Pages)");
   };
 
+  const handleExportPptx = async () => {
+    if (!activeTable) return;
+    try {
+      toast.info("Generating C-Suite PowerPoint Presentation (.pptx)...");
+      const pres = new pptxgen();
+      pres.layout = "LAYOUT_16x9";
+      pres.author = "Nexus BI Enterprise";
+      pres.company = "Nexus BI";
+      pres.title = `Executive Diagnostic - ${activeTable.name}`;
+
+      const isDark = deckTheme.includes("dark");
+      const bgHex = isDark ? "070F1E" : "F8FAFC";
+      const cardHex = isDark ? "0F1B35" : "FFFFFF";
+      const borderHex = isDark ? "1E3A8A" : "CBD5E1";
+      const textMainHex = isDark ? "FFFFFF" : "0F172A";
+      const textMutedHex = isDark ? "94A3B8" : "64748B";
+      const brandColor = (theme.primaryColor.replace("#", "") || "2563EB").toUpperCase();
+
+      // ==========================================
+      // SLIDE 1: Title & Leadership Cover
+      // ==========================================
+      const slide1 = pres.addSlide();
+      slide1.background = { color: bgHex };
+      slide1.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+
+      slide1.addText("NEXUS BI · C-SUITE EXECUTIVE DIAGNOSTIC", {
+        x: 1.0, y: 1.5, w: 11.0, h: 0.4,
+        fontSize: 13, bold: true, color: brandColor,
+      });
+      slide1.addText(activeTable.name, {
+        x: 1.0, y: 2.0, w: 11.0, h: 1.3,
+        fontSize: 32, bold: true, color: textMainHex,
+      });
+      slide1.addText(
+        `Quantitative strategic evaluation synthesized from ${totalRecords.toLocaleString()} verified transaction rows across ${totalCols} schema dimensions.`,
+        { x: 1.0, y: 3.6, w: 10.5, h: 0.8, fontSize: 14, color: textMutedHex }
+      );
+
+      // Metadata Pill Box
+      slide1.addShape(pres.ShapeType.roundRect, {
+        x: 1.0, y: 4.8, w: 11.33, h: 1.1,
+        fill: { color: cardHex },
+        line: { color: borderHex, width: 1 },
+      });
+      slide1.addText(
+        `REPORT DATE: ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }).toUpperCase()}   |   DATA INTEGRITY: ${qual.score}% CERTIFIED   |   CONFIDENTIAL EXECUTIVE COPY`,
+        { x: 1.3, y: 5.2, w: 10.7, h: 0.4, fontSize: 11, bold: true, color: brandColor }
+      );
+
+      // ==========================================
+      // SLIDE 2: KPI Scorecard
+      // ==========================================
+      const slide2 = pres.addSlide();
+      slide2.background = { color: bgHex };
+      slide2.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+      slide2.addText("EXECUTIVE SCORECARD", { x: 1.0, y: 0.55, w: 11, h: 0.3, fontSize: 11, bold: true, color: brandColor });
+      slide2.addText("Macro Performance & Financial Trajectory", { x: 1.0, y: 0.85, w: 11, h: 0.5, fontSize: 22, bold: true, color: textMainHex });
+
+      const kpiItems = biz?.kpis?.slice(0, 4) || [];
+      kpiItems.forEach((kpi, idx) => {
+        const xPos = 1.0 + idx * 2.88;
+        slide2.addShape(pres.ShapeType.roundRect, {
+          x: xPos, y: 1.7, w: 2.7, h: 2.7,
+          fill: { color: cardHex },
+          line: { color: borderHex, width: 1 },
+        });
+        slide2.addShape(pres.ShapeType.rect, { x: xPos + 0.25, y: 2.0, w: 0.6, h: 0.06, fill: { color: brandColor } });
+        slide2.addText(kpi.label.toUpperCase(), {
+          x: xPos + 0.2, y: 2.2, w: 2.3, h: 0.4,
+          fontSize: 10, bold: true, color: textMutedHex,
+        });
+        slide2.addText(kpi.value, {
+          x: xPos + 0.2, y: 2.7, w: 2.3, h: 0.7,
+          fontSize: 22, bold: true, color: textMainHex,
+        });
+        if (kpi.hint) {
+          slide2.addText(kpi.hint, {
+            x: xPos + 0.2, y: 3.5, w: 2.3, h: 0.6,
+            fontSize: 9, color: textMutedHex,
+          });
+        }
+      });
+
+      // Bottom Key Takeaway Callout on Slide 2
+      slide2.addShape(pres.ShapeType.roundRect, {
+        x: 1.0, y: 4.7, w: 11.33, h: 1.2,
+        fill: { color: cardHex },
+        line: { color: borderHex, width: 1 },
+      });
+      slide2.addText("EXECUTIVE SYNTHESIS", { x: 1.3, y: 4.9, w: 10.5, h: 0.3, fontSize: 10, bold: true, color: brandColor });
+      slide2.addText(
+        `Operational dataset demonstrates ${qual.score}% schema health with high fill rates. Top volume metric (${primaryNumeric?.name || "Revenue"}) reflects steady baseline performance.`,
+        { x: 1.3, y: 5.25, w: 10.5, h: 0.5, fontSize: 11, color: textMainHex }
+      );
+
+      // ==========================================
+      // SLIDE 3: Category Breakdown (With Native PPTX Chart & Table)
+      // ==========================================
+      if (biz?.categories?.length) {
+        const slide3 = pres.addSlide();
+        slide3.background = { color: bgHex };
+        slide3.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+        slide3.addText("SEGMENTATION ANALYSIS", { x: 1.0, y: 0.55, w: 11, h: 0.3, fontSize: 11, bold: true, color: brandColor });
+        slide3.addText("Category Contribution & Market Concentration", { x: 1.0, y: 0.85, w: 11, h: 0.5, fontSize: 22, bold: true, color: textMainHex });
+
+        // Native PowerPoint Bar Chart
+        const chartCategories = biz.categories.slice(0, 6).map((c) => c.label);
+        const chartValues = biz.categories.slice(0, 6).map((c) => Math.round(c.revenue));
+        slide3.addChart(
+          pres.ChartType.bar,
+          [{ name: "Revenue ($)", labels: chartCategories, values: chartValues }],
+          {
+            x: 1.0, y: 1.6, w: 5.5, h: 4.4,
+            chartColors: [brandColor],
+            showLegend: false,
+            showTitle: true,
+            title: "Revenue by Category",
+            titleFontSize: 11,
+            titleColor: textMainHex,
+          }
+        );
+
+        // Data Table on Right (High-Contrast White on Brand Header)
+        const tableRows = [
+          [
+            { text: "Category", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "left" } },
+            { text: "Volume ($)", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "right" } },
+            { text: "Share %", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "right" } },
+          ]
+        ];
+        biz.categories.slice(0, 6).forEach((c) => {
+          tableRows.push([
+            { text: c.label, options: { bold: false, color: textMainHex, fill: { color: cardHex }, align: "left" } },
+            { text: `$${c.revenue.toLocaleString()}`, options: { bold: true, color: brandColor, fill: { color: cardHex }, align: "right" } },
+            { text: `${(c.share * 100).toFixed(1)}%`, options: { bold: false, color: textMutedHex, fill: { color: cardHex }, align: "right" } },
+          ]);
+        });
+        slide3.addTable(tableRows as any, { x: 6.8, y: 1.6, w: 5.53, h: 4.4, fontSize: 10 });
+      }
+
+      // ==========================================
+      // SLIDE 4: Attribution Leaderboard (If Available)
+      // ==========================================
+      if (biz?.repLeaderboard && biz.repLeaderboard.length > 0) {
+        const slideReps = pres.addSlide();
+        slideReps.background = { color: bgHex };
+        slideReps.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+        slideReps.addText("PERSONNEL & ATTRIBUTION", { x: 1.0, y: 0.55, w: 11, h: 0.3, fontSize: 11, bold: true, color: brandColor });
+        slideReps.addText("Top Performance & Deal Attribution", { x: 1.0, y: 0.85, w: 11, h: 0.5, fontSize: 22, bold: true, color: textMainHex });
+
+        const repRows = [
+          [
+            { text: "Rank", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "center" } },
+            { text: "Performer / Name", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "left" } },
+            { text: "Total Production", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "right" } },
+            { text: "Deals Closed", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "right" } },
+            { text: "Avg Ticket Size", options: { bold: true, color: "FFFFFF", fill: { color: brandColor }, align: "right" } },
+          ]
+        ];
+        biz.repLeaderboard.slice(0, 6).forEach((r, idx) => {
+          repRows.push([
+            { text: `#${idx + 1}`, options: { bold: true, color: brandColor, fill: { color: cardHex }, align: "center" } },
+            { text: r.name, options: { bold: false, color: textMainHex, fill: { color: cardHex }, align: "left" } },
+            { text: `$${r.revenue.toLocaleString()}`, options: { bold: true, color: textMainHex, fill: { color: cardHex }, align: "right" } },
+            { text: r.deals.toLocaleString(), options: { bold: false, color: textMutedHex, fill: { color: cardHex }, align: "right" } },
+            { text: `$${r.avgDealSize.toLocaleString()}`, options: { bold: false, color: textMutedHex, fill: { color: cardHex }, align: "right" } },
+          ]);
+        });
+        slideReps.addTable(repRows as any, { x: 1.0, y: 1.6, w: 11.33, h: 4.2, fontSize: 10 });
+      }
+
+      // ==========================================
+      // SLIDE 5: Strategic SWOT Matrix
+      // ==========================================
+      const slideSwot = pres.addSlide();
+      slideSwot.background = { color: bgHex };
+      slideSwot.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+      slideSwot.addText("STRATEGIC POSITIONING", { x: 1.0, y: 0.55, w: 11, h: 0.3, fontSize: 11, bold: true, color: brandColor });
+      slideSwot.addText("Executive SWOT Intelligence Matrix", { x: 1.0, y: 0.85, w: 11, h: 0.5, fontSize: 22, bold: true, color: textMainHex });
+
+      const swotCards = [
+        { title: "STRENGTHS", color: "10B981", x: 1.0, y: 1.6, desc: `Certified ${qual.score}% data integrity with verified record depth (${totalRecords.toLocaleString()} rows).` },
+        { title: "WEAKNESSES", color: "F59E0B", x: 6.8, y: 1.6, desc: "Revenue dependency concentrated in top primary categories. Secondary adoption needs acceleration." },
+        { title: "OPPORTUNITIES", color: "3B82F6", x: 1.0, y: 3.8, desc: "Unit economic expansion via cross-selling top-tier products to under-penetrated accounts." },
+        { title: "THREATS", color: "EF4444", x: 6.8, y: 3.8, desc: "Market volatility in trailing deals and variance in operational cycle turnaround times." },
+      ];
+
+      swotCards.forEach((card) => {
+        slideSwot.addShape(pres.ShapeType.roundRect, {
+          x: card.x, y: card.y, w: 5.53, h: 2.0,
+          fill: { color: cardHex },
+          line: { color: borderHex, width: 1 },
+        });
+        slideSwot.addShape(pres.ShapeType.rect, { x: card.x + 0.25, y: card.y + 0.25, w: 0.1, h: 1.5, fill: { color: card.color } });
+        slideSwot.addText(card.title, { x: card.x + 0.5, y: card.y + 0.25, w: 4.8, h: 0.35, fontSize: 12, bold: true, color: card.color });
+        slideSwot.addText(card.desc, { x: card.x + 0.5, y: card.y + 0.7, w: 4.8, h: 1.1, fontSize: 10, color: textMainHex });
+      });
+
+      // ==========================================
+      // SLIDE 6: Strategic Recommendations & Action Plan
+      // ==========================================
+      const slideRecs = pres.addSlide();
+      slideRecs.background = { color: bgHex };
+      slideRecs.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: brandColor } });
+      slideRecs.addText("STRATEGIC RECOMMENDATIONS", { x: 1.0, y: 0.55, w: 11, h: 0.3, fontSize: 11, bold: true, color: brandColor });
+      slideRecs.addText("Prioritized 90-Day Executive Playbook", { x: 1.0, y: 0.85, w: 11, h: 0.5, fontSize: 22, bold: true, color: textMainHex });
+
+      const recommendations = [
+        { num: "01", title: "Protect High-Retention Accounts & Contracts", desc: "Deploy proactive automated health monitoring for accounts contributing over 60% of recurring revenue." },
+        { num: "02", title: "Pricing Optimization & Gross Margin Expansion", desc: "Execute a targeted 4.5% pricing revision on core high-demand categories to capture non-linear operating margins." },
+        { num: "03", title: "Automated Data Governance & ETL Sanitization", desc: "Standardize missing fields and currency formats at the point of ingestion before downstream board reporting." },
+      ];
+
+      recommendations.forEach((rec, idx) => {
+        const yPos = 1.6 + idx * 1.5;
+        slideRecs.addShape(pres.ShapeType.roundRect, {
+          x: 1.0, y: yPos, w: 11.33, h: 1.3,
+          fill: { color: cardHex },
+          line: { color: borderHex, width: 1 },
+        });
+        slideRecs.addText(rec.num, { x: 1.3, y: yPos + 0.35, w: 0.8, h: 0.6, fontSize: 20, bold: true, color: brandColor });
+        slideRecs.addText(rec.title, { x: 2.2, y: yPos + 0.2, w: 9.8, h: 0.4, fontSize: 12, bold: true, color: textMainHex });
+        slideRecs.addText(rec.desc, { x: 2.2, y: yPos + 0.65, w: 9.8, h: 0.5, fontSize: 10, color: textMutedHex });
+      });
+
+      const filename = `NexusBI_Executive_Deck_${activeTable.name.replace(/[^a-zA-Z0-9]/g, "_")}.pptx`;
+      await pres.writeFile({ fileName: filename });
+      toast.success("PowerPoint Presentation (.pptx) downloaded successfully!");
+    } catch (err) {
+      toast.error("Failed to export PowerPoint deck", { description: String(err) });
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Deck Controls Bar (Hidden during print) */}
-      <div className="no-print rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-2xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+      {/* 1. DECK CONTROLS & WORKBAR (Minimal, Sleek & Functional) */}
+      <div className="no-print rounded-2xl border border-border bg-surface p-4 shadow-2xs space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shadow-2xs">
               <Presentation className="size-4.5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-foreground">
-                Adaptive Executive Presentation Generator
+              <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                Executive Presentation Deck
+                <span className="rounded bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                  {dynamicSlides.length} Verified Slides
+                </span>
               </h2>
-              <p className="text-xs text-muted-foreground">
-                Auto-adapting {dynamicSlides.length} verified slides for {activeTable?.name} (zero empty cards)
+              <p className="text-[11px] text-muted-foreground">
+                Dataset: <span className="font-semibold text-foreground">{activeTable?.name}</span> · Zero-bloat automated deck
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Action Toolbar: Auto-Play, Notes, Grid, Fullscreen, Exports */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Auto-Play Slideshow Toggle */}
+            <button
+              onClick={() => {
+                setIsAutoPlaying(!isAutoPlaying);
+                toast.info(isAutoPlaying ? "Auto-play paused" : `Auto-play active (${autoPlayInterval}s per slide)`);
+              }}
+              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all shadow-2xs ${
+                isAutoPlaying
+                  ? "bg-amber-500 text-white border-amber-600 animate-pulse"
+                  : "border-border bg-surface hover:bg-secondary text-foreground"
+              }`}
+              title="Toggle Auto-Play Presentation Slideshow"
+            >
+              {isAutoPlaying ? <Pause className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}
+              <span>{isAutoPlaying ? "Auto-Playing" : "Auto-Play"}</span>
+            </button>
+
+            {/* Speaker Notes Toggle */}
+            <button
+              onClick={() => setShowSpeakerNotes(!showSpeakerNotes)}
+              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all shadow-2xs ${
+                showSpeakerNotes
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "border-border bg-surface hover:bg-secondary text-foreground"
+              }`}
+              title="Toggle Speaker Notes & Narrative Talking Points [N]"
+            >
+              <FileText className="size-3.5" />
+              <span>Notes</span>
+            </button>
+
+            {/* Grid Thumbnail View Toggle */}
+            <button
+              onClick={() => setIsGridView(!isGridView)}
+              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all shadow-2xs ${
+                isGridView
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "border-border bg-surface hover:bg-secondary text-foreground"
+              }`}
+              title="Show all slide thumbnails in Grid View [G]"
+            >
+              <LayoutGrid className="size-3.5" />
+              <span>Grid</span>
+            </button>
+
+            {/* Fullscreen Mode */}
+            <button
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="flex items-center gap-1 rounded-lg border border-border bg-surface hover:bg-secondary px-2.5 py-1.5 text-xs font-bold text-foreground transition-all shadow-2xs"
+              title="Fullscreen Presentation Mode [F]"
+            >
+              {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
+            </button>
+
+            <div className="h-4 w-px bg-border/80 mx-1" />
+
+            {/* PPTX Export */}
+            <button
+              onClick={handleExportPptx}
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary hover:border-primary/40 transition-all shadow-2xs"
+              title="Download editable 16:9 PowerPoint Presentation (.pptx)"
+            >
+              <Download className="size-3.5 text-primary" />
+              <span>.PPTX Export</span>
+            </button>
+
+            {/* PDF Export */}
             <button
               onClick={handlePrintDeck}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:brightness-110 transition-all"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs hover:brightness-110 transition-all"
+              title="Print / Save as 16:9 Landscape PDF Dossier"
             >
               <Printer className="size-3.5" />
-              <span>Print Slide Deck (All Slides PDF)</span>
+              <span>PDF Deck</span>
             </button>
           </div>
         </div>
 
-        {/* Dataset & Visual Theme Customizers */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-              <TableIcon className="size-3.5 text-primary" /> Active Dataset:
+        {/* Dataset, Theme & Slide Quick Jumper Strip */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-center">
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
+              <TableIcon className="size-3 text-primary" /> Active Dataset:
             </label>
             <CustomSelect
               value={selectedTableId}
@@ -938,9 +1331,9 @@ export function SlideDeckStudio({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-              <Palette className="size-3.5 text-primary" /> Slide Deck Theme:
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
+              <Palette className="size-3 text-primary" /> Theme Color:
             </label>
             <CustomSelect
               value={deckTheme}
@@ -955,12 +1348,15 @@ export function SlideDeckStudio({
             />
           </div>
 
-          {/* Slide Indicator Dropdown / Jump */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-              <LayoutGrid className="size-3.5 text-primary" /> Jump to Slide ({validSlideIdx + 1} of {dynamicSlides.length}):
+          {/* Quick Slide Jumper Chips */}
+          <div className="space-y-1 sm:col-span-2">
+            <label className="text-[11px] font-bold text-muted-foreground flex items-center justify-between">
+              <span className="flex items-center gap-1">
+                <LayoutGrid className="size-3 text-primary" /> Slide Navigator ({validSlideIdx + 1} of {dynamicSlides.length}):
+              </span>
+              <span className="font-mono text-[10px]">Use Arrow Keys (← / →) or Space</span>
             </label>
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
               {dynamicSlides.map((s, i) => (
                 <button
                   key={s.id}
@@ -979,16 +1375,19 @@ export function SlideDeckStudio({
         </div>
       </div>
 
-      {/* SCREEN VIEW: Single Interactive Slide Container */}
-      <div className="no-print">
-        <div className={`relative mx-auto w-full max-w-5xl rounded-2xl border ${theme.borderClass} shadow-lift overflow-hidden ${theme.canvasClass}`}>
-          {/* Navigation Floating Overlay */}
+      {/* 2. MAIN PRESENTATION CANVAS (Fullscreen Compatible) */}
+      <div className={`no-print ${isFullscreen ? "fixed inset-0 z-50 bg-black/95 flex flex-col justify-center items-center p-6" : ""}`}>
+        <div
+          ref={slideContainerRef}
+          className={`relative mx-auto w-full ${isFullscreen ? "max-w-6xl aspect-16/9" : "max-w-5xl"} rounded-2xl border ${theme.borderClass} shadow-lift overflow-hidden ${theme.canvasClass} transition-all`}
+        >
+          {/* Navigation Overlay (Bottom Right) */}
           <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2 rounded-xl bg-black/60 backdrop-blur-md border border-slate-700/60 p-1.5 shadow-lift">
             <button
               onClick={prevSlide}
               disabled={validSlideIdx === 0}
               className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30 transition-all"
-              title="Previous (←)"
+              title="Previous Slide (←)"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -999,24 +1398,97 @@ export function SlideDeckStudio({
               onClick={nextSlide}
               disabled={validSlideIdx === dynamicSlides.length - 1}
               className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30 transition-all"
-              title="Next (→)"
+              title="Next Slide (→ / Space)"
             >
               <ChevronRight className="size-4" />
             </button>
           </div>
 
-          {/* Render Active Interactive Slide */}
+          {/* Fullscreen Close Button */}
+          {isFullscreen && (
+            <button
+              onClick={() => setIsFullscreen(false)}
+              className="absolute top-4 right-4 z-30 rounded-xl bg-black/60 backdrop-blur-md border border-slate-700/60 p-2 text-white hover:bg-white/10 transition-all"
+              title="Exit Fullscreen (Esc)"
+            >
+              <Minimize2 className="size-4" />
+            </button>
+          )}
+
+          {/* Active Interactive Slide Content */}
           {dynamicSlides[validSlideIdx]?.render()}
         </div>
+
+        {/* 3. SPEAKER NOTES DRAWER (Collapsible Narrative Talking Points) */}
+        {showSpeakerNotes && !isFullscreen && (
+          <div className="mx-auto max-w-5xl mt-3 rounded-xl border border-border bg-surface p-4 shadow-2xs space-y-1.5 animate-fadeIn">
+            <div className="flex items-center justify-between text-xs font-bold text-foreground">
+              <span className="flex items-center gap-1.5 text-primary">
+                <FileText className="size-3.5" /> Presenter Talking Points & Executive Notes (Slide {validSlideIdx + 1})
+              </span>
+              <span className="font-mono text-[10px] text-muted-foreground">Press [N] to toggle</span>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {activeSlideNotes}
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* PRINT VIEW: Render ALL Slides Sequentially (One per page in PDF) */}
+      {/* 4. SLIDE LIGHTBOX GRID MODAL (1-Click Jump) */}
+      {isGridView && (
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-6 animate-fadeIn">
+          <div className="relative max-h-[90vh] w-full max-w-5xl rounded-2xl border border-border bg-surface p-6 shadow-2xl overflow-y-auto space-y-4">
+            <div className="flex items-center justify-between border-b border-border/80 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <LayoutGrid className="size-4.5 text-primary" /> Slide Overview Grid
+                </h3>
+                <p className="text-xs text-muted-foreground">Click any slide card to jump directly into presentation view</p>
+              </div>
+              <button
+                onClick={() => setIsGridView(false)}
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+              >
+                <X className="size-4.5" />
+              </button>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {dynamicSlides.map((s, idx) => (
+                <div
+                  key={s.id}
+                  onClick={() => {
+                    setCurrentSlide(idx);
+                    setIsGridView(false);
+                  }}
+                  className={`rounded-xl border p-3.5 space-y-2 cursor-pointer transition-all ${
+                    validSlideIdx === idx
+                      ? "border-primary bg-primary/10 ring-2 ring-primary/40 shadow-sm"
+                      : "border-border bg-surface-strong/40 hover:border-primary/40 hover:bg-surface-strong"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold text-foreground">
+                    <span className="text-primary font-mono">Slide {idx + 1}</span>
+                    <span className="truncate max-w-[120px] text-muted-foreground">{s.label}</span>
+                  </div>
+                  <p className="text-xs font-semibold text-foreground truncate">{s.title}</p>
+                  <div className="h-16 rounded-lg bg-surface border border-border/60 flex items-center justify-center text-[10px] text-muted-foreground font-mono">
+                    16:9 Slide Preview
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. PRINT VIEW: All Slides Sequentially (One per page in PDF) */}
       <div className="hidden print:block space-y-0 w-full">
-        {dynamicSlides.map((slide, idx) => (
+        {dynamicSlides.map((slide) => (
           <div
             key={slide.id}
-            className={`w-full min-h-[96vh] rounded-none border-none p-0 overflow-hidden break-after-page ${theme.canvasClass}`}
-            style={{ pageBreakAfter: "always", breakAfter: "page" }}
+            className={`slide-print-card ${theme.canvasClass}`}
           >
             {slide.render()}
           </div>

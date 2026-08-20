@@ -1,231 +1,158 @@
-# Nexus BI — Universal Offline Data & Business Intelligence Studio
+# Nexus BI — Universal Business Intelligence & Reporting Studio
 
 <div align="center">
 
 <img src="public/logo.png" width="96" height="96" alt="Nexus BI Logo" />
 
-### Enterprise Client-Side Analytics, Statistical Intelligence & Executive Reporting
+### Fast, Interactive Analytics, Statistical Diagnostics & Executive Presentations
 
 </div>
 
 ---
 
-## Table of Contents
+## Overview
 
-- [Executive Summary](#executive-summary)
-- [Functional Architecture & Data Flow](#functional-architecture--data-flow)
-- [Supported Ingestion Formats](#supported-ingestion-formats)
-- [Comprehensive Workstation Catalog](#comprehensive-workstation-catalog)
-  - [1. Executive & Strategic Intelligence Layer](#1-executive--strategic-intelligence-layer)
-  - [2. Business Analytics & Cohort Modeling Layer](#2-business-analytics--cohort-modeling-layer)
-  - [3. Visual Analytics & Exploration Layer](#3-visual-analytics--exploration-layer)
-  - [4. Data Ops, ETL & Data Quality Layer](#4-data-ops-etl--data-quality-layer)
-- [5 Pre-Packaged Enterprise Benchmark Datasets](#5-pre-packaged-enterprise-benchmark-datasets)
-- [Global Hotkey Navigation System](#global-hotkey-navigation-system)
-- [Expandable Studio Quick-Dock](#expandable-studio-quick-dock)
-- [Interactive Chart Zooming & Timeline Scrubbing](#interactive-chart-zooming--timeline-scrubbing)
-- [Global Spotlight Search & Inspector](#global-spotlight-search--inspector)
-- [Zero-Clipping Adaptive PDF Dossier & Slide Engine](#zero-clipping-adaptive-pdf-dossier--slide-engine)
-- [Executive Boardroom Presentation Mode](#executive-boardroom-presentation-mode)
-- [Executive Obsidian Dark Mode](#executive-obsidian-dark-mode)
-- [Dynamic Mobile Touch Interface](#dynamic-mobile-touch-interface)
-- [Privacy & Offline Security Architecture](#privacy--offline-security-architecture)
+**Nexus BI** is an offline business intelligence and reporting platform designed to transform spreadsheets, financial files, databases, and documents into executive dashboards, statistical charts, customer cohort models, and presentation slide decks.
+
+It runs locally with zero installation and zero cloud upload requirements. Your data never leaves your computer.
 
 ---
 
-## Executive Summary
+## Key Highlights & Capabilities
 
-**Nexus BI** is an offline business intelligence, diagnostic, and executive reporting platform that operates 100% within the client browser runtime. It unifies structured tabular spreadsheets, financial ledgers, unstructured textual documents, and multi-sheet databases into an interactive suite of 22 analytical workstations without transferring any data over external networks.
-
-The platform automatically classifies schemas, profiles statistical distributions, detects correlative relationships, segments customer cohorts, calculates retention triangles, maps pipeline conversion funnels, scores multi-factor anomalies, projects cash runways, synthesizes spoken executive audio briefings, performs multi-table relational joins, transforms dirty datasets via client-side ETL, creates calculated columns, and compiles executive slide decks ready for PDF export or boardroom presentations.
-
----
-
-## Functional Architecture & Data Flow
-
-```mermaid
-flowchart TD
-    Ingest["Multi-Source Ingestion\n(Spreadsheets, PDFs, Word Docs, JSON)"] --> Parse["Client-Side Parsing & Schema Detection"]
-    Parse --> Profiler["Column Profiling & Cardinality Matrix"]
-    Parse --> Classifier["Domain Heuristic Classification\n(SaaS, Finance, Healthcare, E-Commerce, Logistics)"]
-    
-    Profiler & Classifier --> AnalyticsCore["Analytical Compute Engines"]
-    
-    AnalyticsCore --> BI["Business & RFM Cohorts Engine"]
-    AnalyticsCore --> Fin["Financial Health & Runway Engine"]
-    AnalyticsCore --> Geo["Geospatial & Territorial Engine"]
-    AnalyticsCore --> Funnel["Pipeline Funnel & Velocity Engine"]
-    AnalyticsCore --> Ret["Triangular Cohort Retention Engine"]
-    AnalyticsCore --> Anom["Multi-Factor Anomaly Scoring Engine"]
-    AnalyticsCore --> Pivot["Dynamic Pivot Table Aggregator"]
-    AnalyticsCore --> Calc["Calculated Columns & Expression Engine"]
-    AnalyticsCore --> Pred["Predictive & Monte Carlo Simulation Engine"]
-    AnalyticsCore --> Stats["Distribution & Correlation Matrix Engine"]
-    AnalyticsCore --> ETL["Smart ETL Cleanser & Multi-Table Joiner"]
-    AnalyticsCore --> Doc["NLP Narrative & Text Synthesis Engine"]
-    
-    BI & Fin & Geo & Funnel & Ret & Anom & Pivot & Calc & Pred & Stats & ETL & Doc --> Presentation["Interactive User Experience Layer"]
-    
-    Presentation --> Views["22 Specialized Analytical Workstations"]
-    Presentation --> Slides["16:9 Widescreen Executive Slide Deck"]
-    Presentation --> Cockpit["Personalized Executive Cockpit & Pin Board"]
-    Presentation --> Audio["Client-Side Spoken Audio Briefing"]
-    Presentation --> Search["Global Omnipresent Spotlight Search"]
-    Presentation --> Dock["Expandable Studio Quick-Dock with Hotkeys"]
-    Presentation --> Boardroom["1-Click Fullscreen Boardroom Mode"]
-    Presentation --> Dossier["Adaptive Zero-Clipping PDF Dossier"]
-```
+- **37 Workstations & Tools**: Executive dashboards, financial runway modeling, customer RFM retention matrices, pipeline conversion funnels, correlation networks, anomaly scanners, and dynamic pivot tables.
+- **Universal Document Support**: Drag and drop Excel files (`.xlsx`, `.xls`), CSV, TSV, PDF tables, Word documents (`.docx`), or JSON data with instant automatic table detection.
+- **16:9 Presentation Studio**: Auto-play slideshow presentations, executive speaker notes drawer, grid lightbox overview, and 1-click `.pptx` PowerPoint & `.pdf` exports.
+- **Voice AI Audio Briefings**: Listen to spoken executive briefings of key findings, revenue trends, and risks with customizable speech speed and voice presets.
+- **Spotlight Command Search (`Ctrl+K`)**: Universal search across all records, columns, and text documents with deep record inspector and CSV/JSON export.
+- **Adaptive QuickDock**: Smooth wheel-scrolling floating dock with customizable pinned favorites, unclipped frosted tooltips, and interactive hotkey remapping.
+- **Multi-Format 1-Click Exports**: Download presentation decks (`.pptx`), board dossiers (`.pdf`), cleaned datasets (`.csv`), JSON analytics profiles (`.json`), or executive summary reports (`.md`).
+- **Obsidian Dark & Crisp Light Themes**: Fast 1-click theme switching between high-contrast dark mode and clean light theme.
+- **100% Private & Offline**: All processing happens in local browser memory. No external server uploads, no tracking, and complete data privacy.
 
 ---
 
-## Supported Ingestion Formats
+## Complete Workstation & Features Directory
 
-Nexus BI processes heterogeneous document formats with automatic table extraction and column type casting:
+### 1. Executive & Strategic Intelligence
+- **Executive Overview (<kbd>1</kbd>)**: High-level corporate KPI summary cards, revenue health status, top opportunities, and automated bulleted takeaways.
+- **Executive Cockpit (<kbd>0</kbd>)**: Real-time customizable KPI pinboard and interactive metric widgets.
+- **Slide Deck Presentation Studio (<kbd>5</kbd>)**: Fullscreen 16:9 presentation slides with auto-play slideshow timer, speaker notes drawer (<kbd>N</kbd>), slide grid lightbox (<kbd>G</kbd>), and 1-click PowerPoint/PDF exports.
+- **Voice AI Audio Briefing (<kbd>6</kbd>)**: Spoken executive summary with adjustable playback speed and speech controls.
+- **Board Dossier & PDF (<kbd>9</kbd>)**: Multi-page structured executive report with adaptive table formatting and zero horizontal truncation.
+- **AI Strategy Co-Pilot (<kbd>A</kbd>)**: Interactive strategic assistant providing data-driven recommendations, risk assessments, and scenario analysis.
 
-| Format | Supported Extensions | Functional Extraction Capabilities |
-| :--- | :--- | :--- |
-| **Excel Workbooks** | `.xlsx`, `.xls`, `.xlsm`, `.xlsb` | Extracts multiple worksheets as independent tables, preserves numerical precision, evaluates formulas, and identifies header rows. |
-| **Delimited Data** | `.csv`, `.tsv`, `.txt` | Auto-detects delimiters (comma, tab, semicolon, pipe), sanitizes escaped quotes, and infers date/currency types. |
-| **Portable Documents** | `.pdf` | Extracts vector text, parses embedded tabular data grids, tokenizes narrative paragraphs, and calculates lexical metrics. |
-| **Word Documents** | `.docx` | Extracts document structure, headings, embedded tables, and raw narrative text for NLP analysis. |
-| **Structured Objects** | `.json` | Unrolls nested arrays and record collections into relational two-dimensional analytical tables. |
+### 2. Business Analytics & Growth Modeling
+- **Financial Health & Runway (<kbd>4</kbd>)**: Net cash burn rates, gross margin analysis, runway projections, and unit economics.
+- **Funnel Velocity & Pipeline (<kbd>8</kbd>)**: Sales pipeline stages, stage conversion drop-offs, deal cycle times, and velocity metrics.
+- **RFM Customer Cohorts (<kbd>B</kbd>)**: Recency, Frequency, and Monetary customer segmentation with retention triangles.
+- **Strategic SWOT Engine (<kbd>S</kbd>)**: Automated strategic matrix categorizing strengths, weaknesses, opportunities, and competitive threats.
+- **Predictive Trajectory & Forecast (<kbd>P</kbd>)**: Time-series trend lines with Monte Carlo range projections.
+- **What-If Scenario Simulator (<kbd>M</kbd>)**: Dynamic sliders to test revenue, pricing, churn, and expense sensitivity.
+- **Geospatial & Regional Intelligence (<kbd>G</kbd>)**: Territory market maps, regional concentration, and geographic performance breakdown.
+- **Operational Cycle Times & Bottlenecks (<kbd>O</kbd>)**: Fulfillment turnaround, lead times, throughput, and ABC inventory classification.
 
----
+### 3. Visual Analytics & Exploration
+- **Chart Studio (<kbd>2</kbd>)**: Dual Y-axis customizable chart creator (Bar, Line, Area, Scatter, Radar) with timeline brush range scrubbers.
+- **Data Records Grid (<kbd>3</kbd>)**: Full dataset table browser with multi-column sorting, search filters, and cell formatting.
+- **Pivot Table Matrix (<kbd>7</kbd>)**: Multi-dimensional cross-tabulation with custom row/column groupings and value aggregations.
+- **Value Distributions (<kbd>D</kbd>)**: Histograms, density curves, quartiles, and statistical boxplots.
+- **Correlation Network (<kbd>R</kbd>)**: Pearson correlation coefficient matrix and bivariate regression scatter plots.
 
-## Comprehensive Workstation Catalog
+### 4. Data Ops, Health & Cleansing
+- **Smart ETL Cleanser (<kbd>E</kbd>)**: Automated deduplication, missing value imputation, text case standardization, and outlier sanitization.
+- **Calculated Columns (<kbd>C</kbd>)**: Create dynamic mathematical fields and custom formulas in seconds.
+- **Table Relational Joiner (<kbd>J</kbd>)**: In-browser relational joins (Inner, Left, Right, Full Outer) between multiple spreadsheets and datasets.
+- **Anomaly Audit (<kbd>N</kbd>)**: Multi-factor statistical outlier scanner and Z-score anomaly detector.
+- **Formulas, DAX & SQL Terminal (<kbd>F</kbd>)**: Interactive ANSI SQL query terminal to run direct `SELECT`, `WHERE`, `GROUP BY`, and `ORDER BY` queries against your datasets.
+- **Data Hygiene Auditor (<kbd>Q</kbd>)**: Overall data completeness scoring, null rate diagnostics, and schema health check.
 
-Nexus BI organizes deep diagnostic capabilities into **4 Domain Categories** containing **22 Specialized Workstations**:
-
-```
-Nexus BI Workstation Structure
-├── 1. Executive & Strategic Intelligence Layer
-│   ├── Executive Overview (HotKey: 1)
-│   ├── Executive Cockpit & Custom Pin Board (HotKey: 0)
-│   ├── Slide Deck Studio (16:9 Widescreen Presentations) (HotKey: 5)
-│   ├── Client-Side Spoken Audio Briefing (HotKey: 6)
-│   ├── Comprehensive PDF Dossier Report (HotKey: 9)
-│   └── Offline AI Strategic Co-Pilot (HotKey: A)
-├── 2. Business Analytics & Growth Modeling Layer
-│   ├── Financial Health, Runway & Unit Economics (HotKey: 4)
-│   ├── Funnel Velocity & Pipeline Waterfall (HotKey: 8)
-│   ├── RFM Behavioral Customer Segmentation (HotKey: B)
-│   ├── Strategic SWOT & Matrix Simulator (HotKey: S)
-│   ├── Predictive Trajectory & Monte Carlo Forecast (HotKey: P)
-│   ├── What-If Scenario Financial Simulator (HotKey: M)
-│   ├── Geospatial & Territorial Intelligence (HotKey: G)
-│   └── Operational Cycle-Times & Bottlenecks (HotKey: O)
-├── 3. Visual Analytics & Exploration Layer
-│   ├── Dynamic Chart Studio (HotKey: 2)
-│   ├── Relational Data Records Grid (HotKey: 3)
-│   ├── Multi-Dimensional Pivot Table Matrix (HotKey: 7)
-│   ├── Statistical Distributions & Skewness (HotKey: D)
-│   └── Bivariate Correlation & Regression Matrix (HotKey: R)
-└── 4. Data Ops, ETL & Data Quality Layer
-    ├── Smart ETL Cleanser & Imputer (HotKey: E)
-    ├── Custom Calculated Columns & Expressions (HotKey: C)
-    ├── Multi-Table Relational Joiner (HotKey: J)
-    ├── Multi-Factor Anomaly & Outlier Audit (HotKey: N)
-    ├── Universal Formulas, DAX & SQL Generator (HotKey: F)
-    └── Data Hygiene & Completeness Auditor (HotKey: Q)
-```
+### 5. Quick Actions & Utility Tools
+- **Dark / Light Theme Toggle (<kbd>L</kbd>)**: Switch between sleek dark mode and bright light mode.
+- **Spotlight Global Search (<kbd>Ctrl+K</kbd> / <kbd>K</kbd>)**: Instant full-text search across all tables, fields, and text files.
+- **Dataset Table Switcher (<kbd>T</kbd>)**: Fast popover dropdown to switch between multiple loaded tables and view row counts.
+- **Fullscreen Canvas Mode (<kbd>H</kbd>)**: Expand the workspace to distraction-free fullscreen.
+- **Hotkey & Dock Customizer (<kbd>?</kbd>)**: Remap keyboard shortcuts and customize pinned dock favorites.
+- **PowerPoint Slide Deck Export (<kbd>X</kbd>)**: 1-click `.pptx` presentation download.
+- **PDF Board Dossier Print (<kbd>Y</kbd>)**: High-resolution print-ready executive PDF dossier.
+- **Browser Print Dialog (<kbd>I</kbd>)**: Quick print preview.
+- **Download Column Summary CSV (<kbd>W</kbd>)**: Export full statistical summary table to CSV.
+- **Download Analytical JSON Profile (<kbd>J</kbd>)**: Export structured data metrics to JSON.
+- **Download Markdown Report (<kbd>M</kbd>)**: Export full narrative intelligence analysis to Markdown.
+- **Copy Key Findings (<kbd>C</kbd>)**: 1-click copy executive highlights to clipboard.
 
 ---
 
-## 5 Pre-Packaged Enterprise Benchmark Datasets
+## Using the Floating QuickDock
 
-Nexus BI includes 5 rich demo datasets designed to showcase all features, complete with intentional data flaws to demonstrate data quality audits and ETL cleansing:
+The floating glass dock at the bottom of the screen gives you fast access to all features:
 
-1. **🌟 Enterprise SaaS & Revenue (Multi-Table Relational Suite)**:
-   - *Table 1: Sales & Revenue Pipeline* (360 Rows): Includes currency deals, stages, sales reps, global geography, fulfillment duration, and CSAT scores. Contains intentional duplicates, missing values, inconsistent casing, and statistical outliers to demonstrate the **ETL Cleanser** and **Anomaly Audit** studios.
-   - *Table 2: Customer Master Directory* (50 Rows): Account tiers, ACV, industry segments, and ARR to showcase **Multi-Table Relational Joins** (`JoinStudio`).
-2. **🏦 FinTech Lending, Credit Risk & Loan Delinquency** (280 Records): FICO tiers, principal loan sizes, interest rates, DTI ratios, and default risk indices for credit underwriting analysis.
-3. **🏥 Healthcare Clinical Hospital Operations** (260 Records): Admission diagnostics, ward lengths of stay (LOS), readmission risks, recovery scores, and procedure costs.
-4. **🚢 Global Supply Chain & Freight Logistics** (260 Records): Origin ports, destination countries, cargo values, carrier partners, transit days, and on-time performance flags.
-5. **📄 Executive Strategic Memo & Quarterly P&L** (Multi-Period Document): Complete financial P&L table paired with unstructured corporate narrative text for NLP synthesis.
+- **4 Primary Studios**: Smoothly scroll your mouse wheel over the primary studio section to shift through your favorite studios one icon at a time.
+- **3 Secondary Utility Actions**: Scroll your mouse wheel over the secondary tools section to browse pinned utilities (Theme toggle, Search, Dataset picker, PPTX export, etc.).
+- **Expand All Workstations**: Click the **All** button or active studio pill to expand the 20-card mega-dock.
+- **Stepped Mega-Dock Scroll**: In the expanded dock, scroll your mouse wheel to shift 1 row (4 cards) at a time with smooth snap alignment.
+- **Floating Frosted Tooltips**: Hover any button to view its name and shortcut badge in an unclipped floating card.
 
 ---
 
-## Global Hotkey Navigation System
+## Default Keyboard Shortcuts
 
-Switch between any workstation from anywhere in the app using single-stroke keyboard shortcuts (with automatic input-box bypass):
-
-| Hotkey | Workstation Target | Category |
+| Shortcut | Action | Domain |
 |:---:|:---|:---|
-| <kbd>1</kbd> | **Executive Overview** | Executive & AI |
-| <kbd>2</kbd> | **Chart Studio** | Visuals & Data |
-| <kbd>3</kbd> | **Data Records Grid** | Visuals & Data |
-| <kbd>4</kbd> | **Financials & Run-Rate** | Business & Growth |
-| <kbd>5</kbd> | **Slide Deck Presentation** | Executive & AI |
-| <kbd>6</kbd> | **Voice AI Audio Briefing** | Executive & AI |
-| <kbd>7</kbd> | **Pivot Table Matrix** | Visuals & Data |
-| <kbd>8</kbd> | **Funnel Velocity** | Business & Growth |
-| <kbd>9</kbd> | **PDF Dossier Report** | Executive & AI |
-| <kbd>0</kbd> | **Executive Cockpit** | Executive & AI |
-| <kbd>A</kbd> | **AI Co-Pilot** | Executive & AI |
-| <kbd>B</kbd> | **RFM Cohorts** | Business & Growth |
-| <kbd>S</kbd> | **SWOT Strategy** | Business & Growth |
-| <kbd>P</kbd> | **Predictive Forecast** | Business & Growth |
-| <kbd>M</kbd> | **Scenario Simulator** | Business & Growth |
-| <kbd>G</kbd> | **Geospatial Intelligence** | Business & Growth |
-| <kbd>O</kbd> | **Operations Bottlenecks** | Business & Growth |
-| <kbd>D</kbd> | **Statistical Distributions** | Visuals & Data |
-| <kbd>R</kbd> | **Correlation Matrix** | Visuals & Data |
-| <kbd>E</kbd> | **Smart ETL Cleanser** | Data Ops & Quality |
-| <kbd>C</kbd> | **Calculated Columns** | Data Ops & Quality |
-| <kbd>J</kbd> | **Table Relational Joiner** | Data Ops & Quality |
-| <kbd>N</kbd> | **Anomaly Audit** | Data Ops & Quality |
-| <kbd>F</kbd> | **Formulas, DAX & SQL** | Data Ops & Quality |
-| <kbd>Q</kbd> | **Data Hygiene & Completeness** | Data Ops & Quality |
-| <kbd>Esc</kbd> | **Collapse Dock / Exit Presentation** | Utility |
+| <kbd>1</kbd> | Executive Overview | Executive & AI |
+| <kbd>2</kbd> | Chart Studio | Visuals & Data |
+| <kbd>3</kbd> | Data Records Grid | Visuals & Data |
+| <kbd>4</kbd> | Financial Health & Runway | Business & Strategy |
+| <kbd>5</kbd> | Slide Deck Presentation Studio | Executive & AI |
+| <kbd>6</kbd> | Voice AI Spoken Audio Briefing | Executive & AI |
+| <kbd>7</kbd> | Multi-Dimensional Pivot Matrix | Visuals & Data |
+| <kbd>8</kbd> | Funnel Velocity & Pipeline | Business & Strategy |
+| <kbd>9</kbd> | PDF Board Dossier Report | Executive & AI |
+| <kbd>0</kbd> | Executive Cockpit Pinboard | Executive & AI |
+| <kbd>A</kbd> | AI Strategy Co-Pilot | Executive & AI |
+| <kbd>B</kbd> | RFM Customer Cohorts | Business & Strategy |
+| <kbd>S</kbd> | SWOT Strategy Matrix | Business & Strategy |
+| <kbd>P</kbd> | Predictive Forecast & Monte Carlo | Business & Strategy |
+| <kbd>M</kbd> | What-If Scenario Simulator | Business & Strategy |
+| <kbd>G</kbd> | Geospatial & Regional Maps | Business & Strategy |
+| <kbd>O</kbd> | Operations & Cycle Times | Business & Strategy |
+| <kbd>D</kbd> | Value Distributions & Boxplots | Visuals & Data |
+| <kbd>R</kbd> | Correlation Matrix | Visuals & Data |
+| <kbd>E</kbd> | Smart ETL Cleanser | Data Ops & Quality |
+| <kbd>C</kbd> | Calculated Columns | Data Ops & Quality |
+| <kbd>J</kbd> | Table Relational Joiner | Data Ops & Quality |
+| <kbd>N</kbd> | Anomaly & Outlier Audit | Data Ops & Quality |
+| <kbd>F</kbd> | SQL Terminal & Formulas | Data Ops & Quality |
+| <kbd>Q</kbd> | Data Hygiene Auditor | Data Ops & Quality |
+| <kbd>L</kbd> | Toggle Dark / Light Mode | Utility |
+| <kbd>T</kbd> | Switch Active Dataset Table | Utility |
+| <kbd>K</kbd> / <kbd>Ctrl+K</kbd> | Spotlight Universal Search | Utility |
+| <kbd>H</kbd> | Fullscreen View Mode | Utility |
+| <kbd>?</kbd> | Hotkey Customizer & Dock Manager | Utility |
+| <kbd>Esc</kbd> | Collapse Dock / Exit Fullscreen | Utility |
+
+*Press <kbd>?</kbd> anytime to customize or rebind any hotkey to your preference.*
 
 ---
 
-## Expandable Studio Quick-Dock
+## Included Benchmark Datasets
 
-A bottom floating glassmorphic quick-dock featuring:
-- **Contracted Specular Capsule**: Shows the active studio, 1-click jump icons with high-contrast key badges, and an integrated **Dataset Switcher Dropdown** to change active tables on the fly.
-- **Expanded 22-Studio Mega-Dock**: Grouped category tabs, Spotlight Search shortcut, and fullscreen presentation launcher.
+Nexus BI includes 5 pre-loaded datasets to explore all capabilities immediately:
 
----
-
-## Interactive Chart Zooming & Timeline Scrubbing
-
-- **Fit Whole Chart (100%)**: Automatically fits the entire time-series or category spectrum into a single responsive view with zero horizontal scrolling.
-- **Expanded Zoom View**: Expands high-density charts with detailed point separation.
-- **Interactive Timeline Range Brush Slider**: Built-in `<Brush />` timeline scrubbers across *Trends Over Time & Chronological Trajectories*, *Chart Studio*, and *Business Revenue Forecasting* to drag, pan, and zoom into date clusters interactively.
+1. **Enterprise SaaS & Sales Revenue**: Revenue pipeline deals, stages, sales reps, and customer accounts for cohort analysis, forecasting, ETL cleansing, and relational joins.
+2. **FinTech Lending & Credit Risk**: Loan underwriting sizes, FICO credit scores, interest rates, debt-to-income ratios, and default indices.
+3. **Healthcare Clinical Hospital Operations**: Patient admission diagnostics, lengths of stay (LOS), readmission risks, recovery scores, and ward costs.
+4. **Global Supply Chain & Logistics**: Port origins, destination countries, cargo valuations, freight carriers, transit days, and delivery performance.
+5. **Executive Strategic Memo & Quarterly P&L**: Multi-period financial revenue statements paired with corporate narrative text for natural language synthesis.
 
 ---
 
-## Global Spotlight Search & Inspector
+## Privacy & Offline Security
 
-Activated via <kbd>Ctrl</kbd> + <kbd>K</kbd> or the Quick-Dock search trigger:
-- **Instant Full-Text Search**: Searches across all table cells, column metadata, and text documents simultaneously.
-- **Deep Record Inspector**: Selecting any result opens a detailed attribute modal.
-- **Direct JSON & CSV Export**: Copy records as formatted JSON or export filtered search hits to CSV.
-
----
-
-## Zero-Clipping Adaptive PDF Dossier & Slide Engine
-
-- **Adaptive Key-Value Layout**: Tables with 6 or fewer columns render as compact vector grids; wide datasets automatically format as 3-column key-value record cards to eliminate awkward horizontal truncation.
-- **Multi-Page Landscape Slide Printing**: Slide Deck Studio exports complete 16:9 presentation slide decks with dedicated `@media print` landscape pagination.
-
----
-
-## Executive Obsidian Dark Mode
-
-Engineered with low-chroma OKLCH color tokens (`oklch(0.65 0.115 250)` primary, `oklch(0.66 0.095 155)` emerald, `oklch(0.72 0.105 55)` amber) and a deep charcoal obsidian background (`oklch(0.115 0.008 260)`) with subtle specular highlights and softened ambient aurora opacities for a sleek, executive appearance.
-
----
-
-## Privacy & Offline Security Architecture
-
-| Security Pillar | Architectural Implementation |
-| :--- | :--- |
-| **Local Memory Execution** | All parsing, analysis, forecasting, and rendering execute entirely within the local browser runtime. |
-| **Zero Network Telemetry** | No document content, record rows, or telemetry packets are transmitted to external servers. |
-| **Stateless Client Session** | Ingested documents remain in temporary browser memory and are wiped when the tab is closed or cleared. |
-| **Regulatory Alignment** | Inherently complies with GDPR, HIPAA, and corporate data governance policies by keeping sensitive information strictly on the local workstation. |
+- **100% Client-Side Execution**: All data parsing, calculations, chart rendering, and file exports run inside your browser memory.
+- **Zero Cloud Uploads**: No rows, files, or telemetry are ever sent over external networks.
+- **Stateless Privacy**: Ingested datasets are wiped as soon as you clear or close your browser tab.
+- **Enterprise Compliant**: Safe for sensitive financial, healthcare, and proprietary operational datasets.
 
 ---
 
