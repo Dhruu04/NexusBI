@@ -42,9 +42,6 @@ export function setGroqApiKey(key: string) {
     }
   }
 }
-    }
-  }
-}
 
 export function getSelectedModel(): string {
   if (typeof window !== "undefined") {
